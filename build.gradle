@@ -1,0 +1,33 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Override with -PaeronVersion=x.y.z
+    implementation "io.aeron:aeron-all:${findProperty('aeronVersion') ?: '1.54.0'}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+application {
+    mainClass = 'feed.Main'
+    applicationDefaultJvmArgs = ['--add-opens', 'java.base/jdk.internal.misc=ALL-UNNAMED']
+}
+
+// The tests are a plain main method, so they need no test framework.
+tasks.named('test') {
+    enabled = false
+}
+def selfTest = tasks.register('selfTest', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'feed.SelfTest'
+}
+tasks.named('check') {
+    dependsOn selfTest
+}
